@@ -17,6 +17,7 @@ const CookDashboard = () => {
 
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState('');
+  const [orderTypeFilter, setOrderTypeFilter] = useState('salon');
   
   // Auditory settings
   const [isAudioEnabled, setIsAudioEnabled] = useState(false);
@@ -109,10 +110,20 @@ const CookDashboard = () => {
     }
   };
 
-  // Filtramos los pedidos por estado para cada columna.
-  // Los pedidos 'listo para pagar' ya no se muestran aquí.
-  const pendingOrders = orders.filter(order => order.estado === 'pendiente');
-  const preparingOrders = orders.filter(order => order.estado === 'en preparacion');
+  // Ordenar pedidos por más antiguos primero
+  const sortedOrders = [...orders].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+  const isTakeaway = (order) => order.numeroMesa && order.numeroMesa.toLowerCase().includes('llevar');
+
+  const filteredByTypeOrders = sortedOrders.filter(order => 
+      orderTypeFilter === 'llevar' ? isTakeaway(order) : !isTakeaway(order)
+  );
+
+  const pendingOrders = filteredByTypeOrders.filter(order => order.estado === 'pendiente');
+  const preparingOrders = filteredByTypeOrders.filter(order => order.estado === 'en preparacion');
+
+  const takeawayCount = orders.filter(isTakeaway).filter(o => o.estado === 'pendiente' || o.estado === 'en preparacion').length;
+  const salonCount = orders.filter(o => !isTakeaway(o)).filter(o => o.estado === 'pendiente' || o.estado === 'en preparacion').length;
 
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen transition-colors duration-300">
@@ -129,6 +140,21 @@ const CookDashboard = () => {
              </button>
         </div>
         {error && <p className="bg-red-100 text-red-700 p-3 rounded-md mb-4 text-center">{error}</p>}
+
+        <div className="flex justify-center mb-6 gap-4 border-b dark:border-gray-700 pb-4">
+            <button
+                onClick={() => setOrderTypeFilter('salon')}
+                className={`py-2 px-6 rounded-lg font-bold transition-colors ${orderTypeFilter === 'salon' ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'}`}
+            >
+                🍽️ Salón ({salonCount})
+            </button>
+            <button
+                onClick={() => setOrderTypeFilter('llevar')}
+                className={`py-2 px-6 rounded-lg font-bold transition-colors ${orderTypeFilter === 'llevar' ? 'bg-orange-500 text-white shadow-md' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'}`}
+            >
+                🛍️ Para Llevar ({takeawayCount})
+            </button>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
@@ -182,7 +208,9 @@ const CookDashboard = () => {
 const OrderCard = ({ order, actionText, actionHandler, buttonColor }) => (
   <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm transition-colors duration-300">
     <div className="flex justify-between items-center mb-3">
-      <h3 className="text-lg font-bold text-gray-800 dark:text-white">Mesa #{order.numeroMesa}</h3>
+      <h3 className="text-lg font-bold text-gray-800 dark:text-white">
+        {order.numeroMesa?.toLowerCase().includes('llevar') ? '🛍️ Para Llevar' : `Mesa #${order.numeroMesa}`}
+      </h3>
       <span className="text-sm text-gray-500 dark:text-gray-300 font-medium">
         {new Date(order.createdAt).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })}
       </span>

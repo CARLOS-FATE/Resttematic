@@ -46,6 +46,9 @@ const AdminDashboard = ({ userRole }) => {
     const [isMenuItemDeleteModalOpen, setIsMenuItemDeleteModalOpen] = useState(false);
     const [menuItemToDelete, setMenuItemToDelete] = useState(null);
 
+    const [menuCurrentPage, setMenuCurrentPage] = useState(1);
+    const [menuCategoryFilter, setMenuCategoryFilter] = useState('');
+
 
     useEffect(() => {
         if (auth?.token) {
@@ -393,6 +396,17 @@ const AdminDashboard = ({ userRole }) => {
         setTableToDelete(null);
     };
 
+    const filteredMenuItems = menuCategoryFilter 
+        ? menuItems.filter(item => item.categoria === menuCategoryFilter)
+        : menuItems;
+
+    const ITEMS_PER_PAGE = 11;
+    const totalMenuPages = Math.ceil(filteredMenuItems.length / ITEMS_PER_PAGE) || 1;
+    const paginatedMenuItems = filteredMenuItems.slice(
+        (menuCurrentPage - 1) * ITEMS_PER_PAGE,
+        menuCurrentPage * ITEMS_PER_PAGE
+    );
+
     return (
         <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 transition-colors duration-300">
             <div className="container mx-auto">
@@ -632,7 +646,19 @@ const AdminDashboard = ({ userRole }) => {
                             </div>
 
                             <div>
-                                <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">Menú Actual</h3>
+                                <div className="flex flex-col sm:flex-row justify-between items-center mb-4 gap-4">
+                                    <h3 className="text-xl font-medium text-gray-900 dark:text-white">Menú Actual</h3>
+                                    <select 
+                                        value={menuCategoryFilter} 
+                                        onChange={(e) => { setMenuCategoryFilter(e.target.value); setMenuCurrentPage(1); }}
+                                        className="p-2 border rounded bg-white dark:bg-gray-700 dark:border-gray-600 text-gray-900 dark:text-white"
+                                    >
+                                        <option value="">Todas las Categorías</option>
+                                        {[...new Set(menuItems.map(i => i.categoria))].map(cat => (
+                                            <option key={cat} value={cat}>{cat}</option>
+                                        ))}
+                                    </select>
+                                </div>
                                 <div className="overflow-x-auto">
                                     <table className="w-full table-auto">
                                         <thead>
@@ -646,7 +672,7 @@ const AdminDashboard = ({ userRole }) => {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {menuItems.map(item => (
+                                            {paginatedMenuItems.map(item => (
                                                 <tr key={item._id} className="border-b dark:border-gray-700 text-gray-900 dark:text-gray-300">
                                                     <td className="p-2">{item.nombre}</td>
                                                     <td className="p-2">{item.categoria}</td>
@@ -662,6 +688,27 @@ const AdminDashboard = ({ userRole }) => {
                                         </tbody>
                                     </table>
                                 </div>
+                                {totalMenuPages > 1 && (
+                                    <div className="flex justify-center items-center mt-4 gap-2">
+                                        <button 
+                                            onClick={() => setMenuCurrentPage(p => Math.max(1, p - 1))}
+                                            disabled={menuCurrentPage === 1}
+                                            className="px-3 py-1 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded disabled:opacity-50 transition-colors hover:bg-gray-300 dark:hover:bg-gray-600 font-medium"
+                                        >
+                                            Anterior
+                                        </button>
+                                        <span className="text-gray-700 dark:text-gray-300 font-medium px-2">
+                                            Página {menuCurrentPage} de {totalMenuPages}
+                                        </span>
+                                        <button 
+                                            onClick={() => setMenuCurrentPage(p => Math.min(totalMenuPages, p + 1))}
+                                            disabled={menuCurrentPage === totalMenuPages}
+                                            className="px-3 py-1 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded disabled:opacity-50 transition-colors hover:bg-gray-300 dark:hover:bg-gray-600 font-medium"
+                                        >
+                                            Siguiente
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </>
                     )}
@@ -719,13 +766,15 @@ const AdminDashboard = ({ userRole }) => {
                             <div>
                                 <h3 className="text-xl font-medium mb-4 font-serif text-gray-900 dark:text-white">Mesas Actuales</h3>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                                    {tables.map(table => (
-                                        <div key={table._id} className="border dark:border-gray-700 rounded-lg p-4 flex flex-col justify-between hover:shadow-lg transition bg-white dark:bg-gray-800">
+                                    {tables.map(table => {
+                                        const isTakeaway = table.nombre.toLowerCase().includes('llevar');
+                                        return (
+                                        <div key={table._id} className={`border ${isTakeaway ? 'border-orange-300 dark:border-orange-700 bg-orange-50 dark:bg-orange-900/20' : 'dark:border-gray-700 bg-white dark:bg-gray-800'} rounded-lg p-4 flex flex-col justify-between hover:shadow-lg transition`}>
                                             <div>
                                                 <div className="flex justify-between items-center mb-2">
-                                                    <h4 className="font-bold text-lg text-gray-900 dark:text-white">{table.nombre}</h4>
-                                                    <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${table.estado === 'disponible' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'}`}>
-                                                        {table.estado}
+                                                    <h4 className={`font-bold text-lg ${isTakeaway ? 'text-orange-800 dark:text-orange-300' : 'text-gray-900 dark:text-white'}`}>{isTakeaway ? '🛍️ ' : ''}{table.nombre}</h4>
+                                                    <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${isTakeaway ? 'bg-orange-200 text-orange-900 dark:bg-orange-800 dark:text-orange-100' : (table.estado === 'disponible' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200')}`}>
+                                                        {isTakeaway ? 'Ilimitada' : table.estado}
                                                     </span>
                                                 </div>
                                                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 h-10">{table.descripcion || 'Sin descripción.'}</p>
@@ -739,7 +788,7 @@ const AdminDashboard = ({ userRole }) => {
                                                 <button onClick={() => handleDeleteTable(table._id)} className="text-sm font-medium text-red-500 hover:text-red-700">Eliminar</button>
                                             </div>
                                         </div>
-                                    ))}
+                                    )})}
                                 </div>
                             </div>
                         </div>

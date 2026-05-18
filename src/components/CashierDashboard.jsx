@@ -161,7 +161,10 @@ const CashierDashboard = () => {
         setSelectedOrder(null);
     };
 
-    const pendingOrders = orders.filter(order => order.estado === 'listo para pagar' && !order.esPagado);
+    const pendingOrders = orders.filter(order => !order.esPagado && (
+        order.estado === 'listo para pagar' || 
+        (order.numeroMesa && order.numeroMesa.toLowerCase().includes('llevar'))
+    ));
 
     // Pedidos pagados son todos los que tienen la marca esPagado = true.
     const paidOrders = orders.filter(order => order.esPagado);

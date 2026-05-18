@@ -812,7 +812,12 @@ useEffect(() => {
                                 let status = table.estado; 
                                 let buttonClass = '';
 
-                                if (status === 'ocupada') {
+                                const isTakeaway = table.nombre.toLowerCase().includes('llevar');
+                                
+                                if (isTakeaway) {
+                                    buttonClass = 'bg-orange-500 hover:bg-orange-600';
+                                    status = 'Ilimitada';
+                                } else if (status === 'ocupada') {
                                     buttonClass = 'bg-red-500 hover:bg-red-600';
                                 } else if (reservationForTable) {
                                     status = 'reservada';
@@ -830,7 +835,7 @@ useEffect(() => {
                                             }
                                         }}
 
-                                        disabled={table.estado !== 'ocupada' || !!reservationForTable}
+                                        disabled={(table.estado !== 'ocupada' && !isTakeaway) || !!reservationForTable}
                                         className={`p-4 rounded-lg text-white font-bold text-center transition ${buttonClass}`}
                                         title={
                                             reservationForTable ? `Reservada para ${reservationForTable.nombreCliente}` :
@@ -895,7 +900,7 @@ useEffect(() => {
                             >
                                 <option value="">-- Selecciona una mesa disponible --</option>
                                 {tables
-                                    .filter(table => table.estado === 'disponible')
+                                    .filter(table => table.estado === 'disponible' || table.nombre.toLowerCase().includes('llevar'))
                                     .map(table => (
                                         <option key={table._id} value={table.nombre}>
                                             {table.nombre} (Capacidad: {table.capacidad})

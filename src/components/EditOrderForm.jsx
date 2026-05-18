@@ -234,11 +234,14 @@ const EditOrderForm = ({ order, onUpdate, onClose, menuItems, authHeader, tables
                   className="w-full p-2 border rounded-md bg-white focus:ring-2 focus:ring-blue-400 outline-none"
                   required
                 >
-                  {selectableTables.map(table => (
-                    <option key={table._id} value={table.nombre}>
-                      {table.nombre}
-                    </option>
-                  ))}
+                  {selectableTables.map(table => {
+                      const isTakeaway = table.nombre.toLowerCase().includes('llevar');
+                      return (
+                        <option key={table._id} value={table.nombre} className={isTakeaway ? 'bg-orange-100 text-orange-900 font-bold' : ''}>
+                          {isTakeaway ? '🛍️ ' : ''}{table.nombre}
+                        </option>
+                      );
+                  })}
                 </select>
               </div>
               <div className="mb-4">
