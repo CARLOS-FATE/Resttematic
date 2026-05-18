@@ -183,15 +183,18 @@ const CookDashboard = () => {
             <h2 className="text-xl font-bold mb-4 text-blue-600 dark:text-blue-400 border-b dark:border-gray-700 pb-2">En Preparación ({preparingOrders.length})</h2>
             <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
               {preparingOrders.length > 0 ? (
-                preparingOrders.map(order => (
+                preparingOrders.map(order => {
+                  const isParaLlevar = order.numeroMesa?.toLowerCase().includes('llevar');
+                  return (
                   <OrderCard
                     key={order._id}
                     order={order}
-                    actionText="Marcar como Listo"
-                    actionHandler={() => handleUpdateStatus(order._id, 'listo para pagar')}
+                    actionText={isParaLlevar ? "Marcar como Completado" : "Marcar como Listo"}
+                    actionHandler={() => handleUpdateStatus(order._id, isParaLlevar ? 'completado' : 'listo para pagar')}
                     buttonColor="bg-green-500 hover:bg-green-600"
                   />
-                ))
+                  );
+                })
               ) : (
                 <p className="text-center text-gray-500 dark:text-gray-400 py-4">No hay pedidos en preparación.</p>
               )}
