@@ -123,17 +123,6 @@ const CashierDashboard = () => {
                 throw new Error(errData.message || 'No se pudo actualizar el pedido.');
             }
 
-            // Si es un pedido para llevar, debemos regresarlo al estado 'pendiente'
-            // para que aparezca en la cocina y comience su preparación tras el pago.
-            const order = orders.find(o => o._id === orderId);
-            if (order && order.numeroMesa && order.numeroMesa.toLowerCase().includes('llevar')) {
-                await fetch(`/api/orders/${orderId}/status`, {
-                    method: 'PUT',
-                    headers: { ...authHeader(), 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ estado: 'pendiente' }),
-                });
-            }
-
             fetchOrders(); // Refrescamos la lista de pedidos para reflejar el cambio
         } catch (err) {
             setError(err.message);

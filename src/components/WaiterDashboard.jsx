@@ -1073,17 +1073,33 @@ useEffect(() => {
                                 {orders.map(order => {
                                     let statusColor = "bg-gray-100 text-gray-800";
                                     let statusText = order.estado;
+                                    const isTakeaway = order.numeroMesa.toLowerCase().includes('llevar');
                                     
                                     if (order.esPagado) {
-                                        statusColor = "bg-green-100 text-green-800 border-green-200";
-                                        statusText = "Completado y Pagado";
+                                        if (isTakeaway && order.estado !== 'completado') {
+                                            if (order.estado === 'pendiente') {
+                                                statusColor = "bg-red-100 text-red-800 border-red-200";
+                                                statusText = "Pendiente (Pagado)";
+                                            } else if (order.estado === 'en preparacion') {
+                                                statusColor = "bg-blue-100 text-blue-800 border-blue-200";
+                                                statusText = "En Preparación (Pagado)";
+                                            }
+                                        } else {
+                                            statusColor = "bg-green-100 text-green-800 border-green-200";
+                                            statusText = "Completado y Pagado";
+                                        }
                                     } else if (order.estado === 'pendiente') {
                                         statusColor = "bg-red-100 text-red-800 border-red-200";
                                     } else if (order.estado === 'en preparacion') {
                                         statusColor = "bg-blue-100 text-blue-800 border-blue-200";
                                     } else if (order.estado === 'listo para pagar') {
-                                        statusColor = "bg-yellow-100 text-yellow-800 border-yellow-200 shadow-sm animate-pulse-slow";
-                                        statusText = "¡Listo, servir/cobrar!";
+                                        if (isTakeaway) {
+                                            statusColor = "bg-orange-100 text-orange-800 border-orange-200 shadow-sm animate-pulse-slow";
+                                            statusText = "Por Cobrar en Caja";
+                                        } else {
+                                            statusColor = "bg-yellow-100 text-yellow-800 border-yellow-200 shadow-sm animate-pulse-slow";
+                                            statusText = "¡Listo, servir/cobrar!";
+                                        }
                                     }
 
                                     return (

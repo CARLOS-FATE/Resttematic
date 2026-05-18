@@ -321,9 +321,16 @@ app.put('/api/orders/:id/paid', auth(['caja']), async (req, res) => {
         if (!order) return res.status(404).json({ message: 'Pedido no encontrado.' });
         order.esPagado = esPagado;
         order.metodoPago = metodoPago;
-        order.estado = 'completado';
+        
+        const isTakeaway = order.numeroMesa && order.numeroMesa.toLowerCase().includes('llevar');
+        if (isTakeaway) {
+            order.estado = 'pendiente';
+        } else {
+            order.estado = 'completado';
+        }
+        
         await order.save();
-        if (order.mesaId) {
+        if (order.mesaId && !isTakeaway) {
             await Table.findByIdAndUpdate(order.mesaId, { estado: 'disponible' });
         }
         res.status(200).json(order);
