@@ -266,19 +266,26 @@ app.get('/api/orders/all', auth(['cocinero', 'caja']), async (req, res) => {
 
 app.post('/api/orders', auth(['mesero']), async (req, res) => {
     try {
-        const { numeroMesa, items } = req.body;
+        const { numeroMesa, items, estado } = req.body;
         const table = await Table.findOne({ nombre: numeroMesa });
-        if (!table || table.estado === 'ocupada') {
+        
+        const isTakeaway = numeroMesa && numeroMesa.toLowerCase().includes('llevar');
+
+        if (!table || (!isTakeaway && table.estado === 'ocupada')) {
             return res.status(400).json({ message: `La mesa "${numeroMesa}" no está disponible.` });
         }
-        table.estado = 'ocupada';
-        await table.save();
+        
+        if (!isTakeaway) {
+            table.estado = 'ocupada';
+            await table.save();
+        }
 
         const newOrderData = {
             mesaId: table._id,
             numeroMesa: table.nombre,
             meseroId: req.user.id,
             items,
+            estado: estado || 'pendiente',
             total: items.reduce((sum, item) => sum + (item.precioUnitario * item.cantidad), 0),
         };
         const newOrder = new Order(newOrderData);
