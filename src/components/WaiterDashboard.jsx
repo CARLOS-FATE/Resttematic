@@ -644,15 +644,16 @@ useEffect(() => {
         setIsTicketModalOpen(true);
    };
 
-   const handleConfirmOrder = async () => {
+    const handleConfirmOrder = async () => {
     try {
+        const isTakeaway = tableNumber.toLowerCase().includes('llevar');
         const response = await fetch(`/api/orders`, {
                 method: 'POST',
                 headers: { ...authHeader(), 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     numeroMesa: tableNumber, 
                     items: pendingOrderItems,
-                    estado: 'pendiente'
+                    estado: isTakeaway ? 'listo para pagar' : 'pendiente'
                 }),
         });
         

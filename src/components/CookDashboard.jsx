@@ -119,10 +119,10 @@ const CookDashboard = () => {
       orderTypeFilter === 'llevar' ? isTakeaway(order) : !isTakeaway(order)
   );
 
-  const pendingOrders = filteredByTypeOrders.filter(order => order.estado === 'pendiente');
-  const preparingOrders = filteredByTypeOrders.filter(order => order.estado === 'en preparacion');
+  const pendingOrders = filteredByTypeOrders.filter(order => order.estado === 'pendiente' && (!isTakeaway(order) || order.esPagado));
+  const preparingOrders = filteredByTypeOrders.filter(order => order.estado === 'en preparacion' && (!isTakeaway(order) || order.esPagado));
 
-  const takeawayCount = orders.filter(isTakeaway).filter(o => o.estado === 'pendiente' || o.estado === 'en preparacion').length;
+  const takeawayCount = orders.filter(isTakeaway).filter(o => o.esPagado && (o.estado === 'pendiente' || o.estado === 'en preparacion')).length;
   const salonCount = orders.filter(o => !isTakeaway(o)).filter(o => o.estado === 'pendiente' || o.estado === 'en preparacion').length;
 
   return (
