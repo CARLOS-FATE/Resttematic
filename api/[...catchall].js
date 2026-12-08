@@ -5,6 +5,7 @@ import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import ExcelJS from 'exceljs';
+import rateLimit from 'express-rate-limit';
 import auth from './auth.js';
 import { connectDB } from './mongoose.js';
 
@@ -16,14 +17,39 @@ import Reservation from './models/Reservation.js';
 import Table from './models/Table.js';
 
 const app = express();
+// Vercel pasa la IP real del cliente en X-Forwarded-For
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json());
+
+// ===========================================
+// LÍMITE DE INTENTOS (anti fuerza bruta y spam)
+// ===========================================
+
+// Login: 5 intentos fallidos cada 15 minutos por IP (los exitosos no cuentan)
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    skipSuccessfulRequests: true,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { message: 'Demasiados intentos de inicio de sesión. Intenta de nuevo en 15 minutos.' },
+});
+
+// Reservas públicas: 10 por hora por IP
+const reservationLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 10,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { message: 'Has hecho demasiadas reservas en poco tiempo. Intenta de nuevo más tarde.' },
+});
 
 // ===========================================
 // RUTAS DE LOGIN Y USUARIOS
 // ===========================================
 
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', loginLimiter, async (req, res) => {
     try {
         const { email, password } = req.body;
         const user = await User.findOne({ email });
@@ -406,7 +432,7 @@ app.get('/api/reservations/all-active', auth(['administrador', 'dueno']), async 
         res.status(500).json({ message: 'Error al obtener las reservas activas.' });
     }
 });
-app.post('/api/reservations', async (req, res) => {
+app.post('/api/reservations', reservationLimiter, async (req, res) => {
     try {
         // 1. Extraemos todos los datos del formulario que vienen en el body
         const { nombreCliente, email, telefono, fecha, hora, numeroPersonas, mesaId } = req.body;

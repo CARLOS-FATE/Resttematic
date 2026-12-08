@@ -59,6 +59,7 @@ Mozo ──crea pedido──▶  API REST (Express + JWT) ──▶ MongoDB
 ### Seguridad
 - Autenticación con **JWT** (8 h) y contraseñas cifradas con **bcrypt**.
 - Autorización por rol en cada ruta protegida de la API.
+- **Límite de intentos** (express-rate-limit): 5 inicios de sesión fallidos cada 15 minutos y 10 reservas por hora por IP, contra fuerza bruta y spam.
 
 ---
 
