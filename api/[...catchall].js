@@ -133,7 +133,7 @@ app.delete('/api/menu/:id', auth(['dueno', 'administrador']), async (req, res) =
 });
 
 // ROUTE DE MANTENIMIENTO (PARA ARREGLAR INDEXES EN PRODUCCION)
-app.get('/api/maintenance/fix-indexes', async (req, res) => {
+app.get('/api/maintenance/fix-indexes', auth(['dueno', 'administrador']), async (req, res) => {
     try {
         // 1. Intentar eliminar el índice antiguo (si existe)
         try {
