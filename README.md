@@ -128,10 +128,11 @@ npm run dev            # http://localhost:4321
 | Autenticación | `POST /api/login` |
 | Usuarios | `GET/POST /api/users` · `PUT/DELETE /api/users/:id` |
 | Menú | `GET/POST /api/menu` · `PUT/DELETE /api/menu/:id` |
-| Mesas | `GET /api/tables` · `GET /api/tables/available` · `GET /api/tables/public` · `PUT /api/tables/:id/status` |
-| Pedidos | `GET /api/orders/my-orders` · `GET /api/orders/all` · `POST /api/orders` · `PUT /api/orders/:id/status` · `PUT /api/orders/:id/paid` |
-| Reservas | `POST /api/reservations` · `GET /api/reservations/confirmed-for-today` · `GET /api/reservations/pending-payment` · `PUT /api/reservations/:id/confirm-payment-with-details` |
+| Mesas | `GET/POST /api/tables` · `PUT/DELETE /api/tables/:id` · `PUT /api/tables/:id/status` · `GET /api/tables/available` · `GET /api/tables/public` |
+| Pedidos | `POST /api/orders` · `PUT/DELETE /api/orders/:id` · `GET /api/orders/my-orders` · `GET /api/orders/all` · `PUT /api/orders/:id/status` · `PUT /api/orders/:id/paid` |
+| Reservas | `POST /api/reservations` · `GET /api/reservations/confirmed-for-today` · `GET /api/reservations/pending-payment` · `GET /api/reservations/all-active` · `PUT /api/reservations/:id/confirm-payment-with-details` |
 | Ventas | `GET /api/sales/daily` · `GET /api/sales/daily-range` |
+| Mantenimiento | `GET /api/maintenance/fix-indexes` (solo dueño o administrador) |
 
 Las rutas protegidas esperan el token en la cabecera `x-auth-token`.
 
