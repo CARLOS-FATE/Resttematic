@@ -15,5 +15,5 @@ if (!token || !userRole || !allowedRoles.includes(userRole)) {
 ---
 
 <DashboardLayout title="Panel de Mesero">
-  <DashboardWrapper userRole={userRole} client:load />
+  <DashboardWrapper view="waiter" userRole={userRole} client:load />
 </DashboardLayout>

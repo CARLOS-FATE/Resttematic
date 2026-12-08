@@ -3,32 +3,28 @@
 import React from 'react';
 import { AuthProvider } from './AuthContext.client.jsx';
 
-// Importa TODOS tus dashboards
 import AdminDashboard from './AdminDashboard.jsx';
 import CookDashboard from './CookDashboard.jsx';
 import CashierDashboard from './CashierDashboard.jsx';
 import WaiterDashboard from './WaiterDashboard.jsx';
 
-// Un mapa para seleccionar qué dashboard mostrar
-const dashboardMap = {
+// Cada página dice qué panel muestra; el rol solo decide si puede entrar
+// (eso lo valida la página .astro). Así un dueño o administrador que abre
+// /dashboard/cook ve la cocina y no el panel de administración.
+const dashboards = {
   admin: AdminDashboard,
-  cocinero: CookDashboard,
-  caja: CashierDashboard,
-  mesero: WaiterDashboard,
-  // Añade aquí el rol 'dueno' para que apunte al AdminDashboard
-  dueno: AdminDashboard, 
+  cashier: CashierDashboard,
+  cook: CookDashboard,
+  waiter: WaiterDashboard,
 };
 
-const DashboardWrapper = ({ userRole }) => {
-  // Seleccionamos el componente correcto basado en el userRole
-  const DashboardComponent = dashboardMap[userRole];
+const DashboardWrapper = ({ view, userRole }) => {
+  const DashboardComponent = dashboards[view];
 
   if (!DashboardComponent) {
-    return <p>Error: Dashboard para el rol '{userRole}' no encontrado.</p>;
+    return <p>Error: el panel '{view}' no existe.</p>;
   }
 
-  // Aquí está la magia: envolvemos el dashboard correcto con el proveedor.
-  // Todo esto ocurre dentro de una sola "isla" de React.
   return (
     <AuthProvider>
       <DashboardComponent userRole={userRole} />

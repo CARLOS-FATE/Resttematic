@@ -1,6 +1,7 @@
 //LoginForm.jsx
 
 import React, { useState } from 'react';
+import { dashboardFor } from '../lib/roles.js';
 import Cookies from 'js-cookie';
 
 
@@ -42,22 +43,7 @@ const LoginForm = () => {
       document.cookie = `role=${userRole}; path=/; max-age=3600; SameSite=Lax`;
 
 
-      let destination;
-
-      if (userRole === 'dueno' || userRole === 'administrador') {
-        destination = '/dashboard/admin';
-      } else if (userRole === 'mesero') {
-        destination = '/dashboard/waiter';
-      } else if (userRole === 'caja') {
-        destination = '/dashboard/cashier';
-      } else if (userRole === 'cocinero') {
-        destination = '/dashboard/cook';
-      } else {
-        // Si el rol es desconocido, enviar a la página de login para evitar errores
-        destination = '/login';
-      }
-
-      window.location.href = destination;
+      window.location.href = dashboardFor(userRole);
 
     } catch (err) {
       setError('Error de conexión. Por favor, revisa el servidor.');

@@ -1,6 +1,7 @@
 //AuthContext.client.jsx
 
 import React, { createContext, useState, useContext, useEffect } from 'react';
+import { dashboardFor } from '../lib/roles.js';
 
 const AuthContext = createContext(null);
 
@@ -39,16 +40,7 @@ export const AuthProvider = ({ children }) => {
       setToken(data.token);
       setUser(data.user);
       
-      let destination;
-      if (userRole === 'dueno' || userRole === 'administrador') {
-        destination = '/dashboard/admin';
-      } else if (userRole === 'mesero') {
-        destination = '/dashboard/waiter';
-      } else {
-        destination = `/dashboard/${userRole}`;
-      }
-      
-      window.location.href = destination;
+      window.location.href = dashboardFor(userRole);
 
     } catch (error) {
       throw error;

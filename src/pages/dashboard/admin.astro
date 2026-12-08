@@ -17,5 +17,5 @@ if (!token || !userRole || !allowedRoles.includes(userRole)) {
 
 <DashboardLayout  title="Panel de Administrador">
   {/* Ahora solo llamamos a nuestro envoltorio con su rol correspondiente */}
-  <DashboardWrapper userRole={userRole} client:load />
+  <DashboardWrapper view="admin" userRole={userRole} client:load />
 </DashboardLayout >

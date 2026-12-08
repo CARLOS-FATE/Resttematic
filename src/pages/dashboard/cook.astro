@@ -18,5 +18,5 @@ if (!token || !userRole || !allowedRoles.includes(userRole)) {
 <DashboardLayout title="Comandas de Cocina">
   {/* Esta es la estructura final y correcta */}
   {/* Ahora solo llamamos a nuestro envoltorio con su rol correspondiente */}
-  <DashboardWrapper userRole={userRole} client:load />
+  <DashboardWrapper view="cook" userRole={userRole} client:load />
 </DashboardLayout>
